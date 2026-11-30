@@ -10,6 +10,9 @@ readme = "README.md"
 repository = "https://github.com/oeb25/smtlib-rs"
 documentation = "https://docs.rs/smtlib"
 
+[package.metadata.docs.rs]
+features = ["serde", "const-bit-vec", "tokio"]
+
 [features]
 default = []
 serde = ["dep:serde", "smtlib-lowlevel/serde"]
@@ -34,6 +37,3 @@ miette = { workspace = true, features = ["fancy"] }
 smtlib = { path = ".", features = ["serde", "tokio"] }
 tokio = { workspace = true, features = ["full"] }
 tokio-test = "0.4.4"
-
-[package.metadata.docs.rs]
-features = ["serde", "const-bit-vec", "tokio"]

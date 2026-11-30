@@ -102,10 +102,12 @@ fn main() -> miette::Result<()> {
     match std::env::args().nth(1).as_deref().unwrap_or("z3") {
         "z3" => queens(&st, Z3Binary::new("z3").into_diagnostic()?)?,
         "cvc5" => queens(&st, Cvc5Binary::new("cvc5").into_diagnostic()?)?,
-        given => miette::bail!(
-            "Invalid backend: '{}'. Available backends are: 'z3', 'cvc5'",
-            given
-        ),
+        given => {
+            miette::bail!(
+                "Invalid backend: '{}'. Available backends are: 'z3', 'cvc5'",
+                given
+            );
+        }
     }
 
     Ok(())

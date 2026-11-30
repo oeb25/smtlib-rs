@@ -93,10 +93,12 @@ fn main() -> miette::Result<()> {
         #[cfg(feature = "z3-static")]
         "z3-static" => queens(&st, Z3Static::new().into_diagnostic()?)?,
         "cvc5" => queens(&st, Cvc5Binary::new("cvc5").into_diagnostic()?)?,
-        given => miette::bail!(
-            "Invalid backend: '{}'. Available backends are: 'z3', 'z3-static', 'cvc5'",
-            given
-        ),
+        given => {
+            miette::bail!(
+                "Invalid backend: '{}'. Available backends are: 'z3', 'z3-static', 'cvc5'",
+                given
+            );
+        }
     }
 
     Ok(())
