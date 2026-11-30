@@ -12,3 +12,7 @@ git_tag_enable = true
 git_release_enable = true
 git_tag_name = "v{{ version }}"
 semver_check = false
+
+[[package]]
+name = "smtlib-lowlevel"
+semver_check = false
