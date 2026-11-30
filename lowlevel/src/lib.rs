@@ -210,9 +210,14 @@ impl<'st> Term<'st> {
             Term::Identifier(q) => std::iter::once(q).collect(),
             Term::Application(_, args) => args.iter().flat_map(|arg| arg.all_consts()).collect(),
             Term::Let(_, _) => todo!(),
-            // TODO
-            Term::Forall(_, _) => HashSet::new(),
-            Term::Exists(_, _) => todo!(),
+            Term::Exists(vars, body) | Term::Forall(vars, body) => {
+                let mut collected = body.all_consts();
+                for v in *vars {
+                    collected.remove(&QualIdentifier::Sorted(ast::Identifier::Simple(v.0), v.1));
+                    collected.remove(&QualIdentifier::Identifier(ast::Identifier::Simple(v.0)));
+                }
+                collected
+            }
             Term::Match(_, _) => todo!(),
             Term::Annotation(_, _) => todo!(),
         }

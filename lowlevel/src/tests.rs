@@ -10,6 +10,25 @@ fn escaped_string() {
 }
 
 #[test]
+fn quantifiers_all_costs() {
+    use crate::ast::*;
+
+    let st = Storage::new();
+
+    let t = Term::parse(&st, "(forall ((x Int)) (+ x y))").unwrap();
+    let consts = t.all_consts();
+
+    assert_eq!(
+        consts,
+        [&QualIdentifier::Identifier(Identifier::Simple(
+            crate::lexicon::Symbol("y")
+        ))]
+        .into_iter()
+        .collect()
+    );
+}
+
+#[test]
 fn bubble_sort() {
     let st = Storage::new();
     insta::assert_ron_snapshot!(Script::parse(
@@ -23,8 +42,8 @@ fn indexed_identifier_in_term() {
     use crate::ast::*;
 
     let st = Storage::new();
-    // This is an indexed identifier used as a term (e.g., floating-point constants
-    // like +zero)
+    // This is an indexed identifier used as a term (e.g., floating-point
+    // constants like +zero)
     let term_str = "(_ +zero 8 24)";
     let expected = Term::Identifier(QualIdentifier::Identifier(Identifier::indexed(
         st.alloc_str("+zero"),
