@@ -1,0 +1,5 @@
+---
+source: lowlevel/src/tests.rs
+expression: "d.exec(Command :: parse(& st, r#\"(echo \"Hello, world!\")\"#)?)?"
+---
+SpecificSuccessResponse(EchoResponse(EchoResponse("\"Hello, world!\"")))

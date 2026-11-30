@@ -93,17 +93,18 @@ mod z3 {
 
 #[cfg(feature = "z3-static")]
 mod z3_static {
-    use crate::{ast::Command, backend::Z3Static, Driver};
+    use crate::{ast::Command, backend::z3_static::Z3Static, Driver, Storage};
 
     macro_rules! cmd {
-        ($d:expr, $cmd:literal) => {
-            insta::assert_ron_snapshot!($d.exec(&Command::parse($cmd)?)?);
+        ($st:expr, $d:expr, $cmd:literal) => {
+            insta::assert_ron_snapshot!($d.exec(Command::parse(&$st, $cmd)?)?);
         };
     }
 
     #[test]
     fn echo_test() -> Result<(), Box<dyn std::error::Error>> {
-        let mut d = Driver::new(Z3Static::new()?)?;
+        let st = Storage::new();
+        let mut d = Driver::new(&st, Z3Static::new()?)?;
 
         cmd!(st, d, r#"(echo "Hello, world!")"#);
         cmd!(st, d, r#"(echo "Hello, unmatched paren! :)")"#);

@@ -1,7 +1,7 @@
 use itertools::Itertools;
 use miette::IntoDiagnostic;
 #[cfg(feature = "z3-static")]
-use smtlib::backend::Z3Static;
+use smtlib::backend::z3_static::Z3Static;
 use smtlib::{
     and,
     backend::{cvc5_binary::Cvc5Binary, z3_binary::Z3Binary, Backend},

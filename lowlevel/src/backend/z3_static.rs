@@ -1,4 +1,7 @@
-use std::ffi::{CStr, CString};
+use std::{
+    ffi::{CStr, CString},
+    io,
+};
 
 use crate::Backend;
 
@@ -7,13 +10,15 @@ pub struct Z3Static {
 }
 
 impl Z3Static {
-    pub fn new() -> Result<Self, std::io::Error> {
+    pub fn new() -> Result<Self, io::Error> {
         Ok(Z3Static {
             ctx: unsafe {
-                let cfg = z3_sys::Z3_mk_config();
-                let ctx = z3_sys::Z3_mk_context_rc(cfg);
+                let cfg = z3_sys::Z3_mk_config()
+                    .ok_or_else(|| io::Error::other("failed to create Z3 config"))?;
+                let ctx = z3_sys::Z3_mk_context_rc(cfg)
+                    .ok_or_else(|| io::Error::other("failed to create Z3 context"))?;
                 z3_sys::Z3_set_error_handler(ctx, None);
-                z3_sys::Z3_set_ast_print_mode(ctx, z3_sys::AstPrintMode::SmtLib2Compliant);
+                z3_sys::Z3_set_ast_print_mode(ctx, z3_sys::AstPrintMode::Smtlib2Compliant);
 
                 // (set-option :smtlib2_compliant true)
                 let s = CString::new("(set-option :smtlib2_compliant true)".to_string()).unwrap();
