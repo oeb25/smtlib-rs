@@ -20,6 +20,10 @@ jobs:
           fetch-depth: 0
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+      - name: Install compatible CMake
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '3.31.x'
       - name: Run release-plz
         uses: MarcoIeni/release-plz-action@v0.5
         env:
