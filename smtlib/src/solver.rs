@@ -337,9 +337,9 @@ where
         f: impl FnOnce(&mut Solver<'st, B>) -> Result<T, Error>,
     ) -> Result<T, Error> {
         self.push(1)?;
-        let res = f(self)?;
+        let res = f(self);
         self.pop(1)?;
-        Ok(res)
+        res
     }
 
     fn push(&mut self, levels: usize) -> Result<(), Error> {

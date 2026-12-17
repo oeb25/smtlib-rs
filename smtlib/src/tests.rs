@@ -122,3 +122,38 @@ fn check_maximize() {
     assert_eq!(model.eval(x).unwrap().to_string(), "100".to_string());
     assert_eq!(model.eval(b).unwrap().to_string(), "false".to_string());
 }
+
+/// reproduction of #39 where erroring in a scope results in the scope not being
+/// popped
+#[test]
+fn error_in_scope() -> Result<(), Error> {
+    let st = Storage::new();
+    let mut solver =
+        Solver::new(&st, crate::backend::z3_binary::Z3Binary::new("z3").unwrap()).unwrap();
+
+    let x = Int::new_const(&st, "x");
+
+    solver.assert(x._eq(1))?;
+    assert_eq!(solver.check_sat()?, SatResult::Sat);
+
+    solver.scope(|solver| {
+        solver.assert(x._eq(2))?;
+        assert_eq!(solver.check_sat()?, SatResult::Unsat);
+        Ok(())
+    })?;
+
+    assert_eq!(solver.check_sat()?, SatResult::Sat);
+
+    let _: Result<(), Error> = solver.scope(|solver| {
+        solver.assert(x._eq(2))?;
+        assert_eq!(solver.check_sat()?, SatResult::Unsat);
+        Err(Error::Smt(
+            "not really an error, but we put something here".to_string(),
+            "...".to_string(),
+        ))
+    });
+
+    assert_eq!(solver.check_sat()?, SatResult::Sat);
+
+    Ok(())
+}
